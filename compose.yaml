@@ -1,0 +1,46 @@
+
+
+
+
+services:
+  nextjs:
+    image: node:20-alpine
+    container_name: nextjs-do-sim-dev
+    working_dir: /app
+
+    volumes:
+      - ./:/app
+
+    command: sh -c "npm install && npm run dev"
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      NODE_ENV: development
+      # heap reduzido pra simular DO
+      NODE_OPTIONS: "--max-old-space-size=640"
+
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: "1.0"
+
+    memswap_limit: 1024M
+    restart: always
+  minio:
+    image: minio/minio
+    container_name: minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+
+volumes:
+  minio_data:
